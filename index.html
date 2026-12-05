@@ -196,6 +196,7 @@ footer p{margin:6px 0}
         <span class="tag o">Security</span>
         <span class="tag v">eBPF / XDP</span>
         <span class="tag c">AI protocol detection</span>
+        <span class="tag c">Local LLM</span>
         <span class="tag">Rust</span>
       </div>
       <h3>ebpf_sentinel</h3>
@@ -203,6 +204,8 @@ footer p{margin:6px 0}
         An <b>eBPF program</b> that watches new TCP connections in the kernel and uses <b>Jev</b>, a model from
         <a href="https://docs.typesafe.ai" target="_blank" rel="noopener noreferrer">TypeSafe</a>, to identify which protocol a client really speaks.
         The goal: <b>spot malicious or unexpected connections</b> to the AMQP, MQTT and Stream ports of a RabbitMQ broker.
+        Optionally, a <b>local LLM</b> (<a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>, Qwen3 8B)
+        reads the latest log rows and explains in plain words what is happening, naming the senders by IP address.
       </p>
 
       <div class="ports">
@@ -219,6 +222,8 @@ footer p{margin:6px 0}
         <div class="step"><span class="k">User space</span><b>Jev model</b>Asks which protocol those bytes look like</div>
         <div class="arrow">→</div>
         <div class="step"><span class="k">Verdict</span><b>Match or mismatch</b>Does the protocol fit the port?</div>
+        <div class="arrow">→</div>
+        <div class="step"><span class="k">Optional · local</span><b>LLM explainer</b>Ollama summarises the latest log rows and flags every MISMATCH or UNSURE sender</div>
       </div>
 
       <div class="term" aria-label="Example output">

@@ -1,85 +1,283 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RabbitMQ AI</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-        .container {
-            text-align: center;
-            background-color: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-        }
-        p {
-            color: #666;
-            margin-bottom: 30px;
-        }
-        .progress-bar {
-            width: 100%;
-            height: 10px;
-            background-color: #e0e0e0;
-            border-radius: 5px;
-            overflow: hidden;
-        }
-        .progress {
-            width: 0;
-            height: 100%;
-            background-color: #4CAF50;
-            animation: progress 3s ease-in-out infinite;
-        }
-        @keyframes progress {
-            0% { width: 0; }
-            50% { width: 70%; }
-            100% { width: 0; }
-        }
-        .gear {
-            position: absolute;
-            animation: spin 4s linear infinite;
-        }
-        .gear-1 {
-            top: -20px;
-            left: -20px;
-            font-size: 40px;
-        }
-        .gear-2 {
-            bottom: -20px;
-            right: -20px;
-            font-size: 40px;
-        }
-        @keyframes spin {
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rabbitmq.ai — Experiments at the crossroads of RabbitMQ and AI</title>
+<meta name="description" content="An independent collection of open-source projects about RabbitMQ and AI. Not affiliated with rabbitmq.com or the RabbitMQ team.">
+<meta property="og:title" content="rabbitmq.ai — RabbitMQ × AI projects">
+<meta property="og:description" content="Independent, community-run projects about RabbitMQ and AI. Not affiliated with the RabbitMQ team.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rabbitmq.ai">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐇</text></svg>">
+<style>
+:root{
+  --bg:#0b0d14; --bg2:#12151f; --card:#151926; --line:#262c3f;
+  --text:#e8ebf5; --muted:#9aa3bd;
+  --orange:#ff6600; --violet:#8b5cf6; --cyan:#22d3ee; --green:#34d399; --red:#f87171;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--cyan); text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* animated background */
+.bg{position:fixed; inset:0; z-index:-1; overflow:hidden}
+.bg::before,.bg::after{
+  content:""; position:absolute; width:60vmax; height:60vmax; border-radius:50%; filter:blur(120px); opacity:.28;
+}
+.bg::before{background:var(--orange); top:-30vmax; left:-20vmax; animation:float 22s ease-in-out infinite}
+.bg::after{background:var(--violet); bottom:-30vmax; right:-20vmax; animation:float 28s ease-in-out infinite reverse}
+.grid{
+  position:absolute; inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px; opacity:.25;
+  mask-image:radial-gradient(ellipse at 50% 20%,#000 0%,transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 0%,transparent 70%);
+}
+@keyframes float{50%{transform:translate(8vmax,6vmax) scale(1.1)}}
+
+.wrap{max-width:1040px; margin:0 auto; padding:0 24px}
+
+/* disclaimer banner */
+.banner{
+  background:rgba(255,102,0,.1); border-bottom:1px solid rgba(255,102,0,.35);
+  font-size:.88rem; color:#ffd2b0; text-align:center; padding:9px 16px;
+}
+.banner strong{color:#fff}
+
+nav{display:flex; justify-content:space-between; align-items:center; padding:22px 0}
+.logo{font-weight:700; font-size:1.15rem; letter-spacing:-.02em; color:var(--text)}
+.logo span{color:var(--orange)}
+.logo:hover{text-decoration:none}
+nav .links{display:flex; gap:22px; font-size:.93rem}
+nav .links a{color:var(--muted)}
+nav .links a:hover{color:var(--text); text-decoration:none}
+
+/* hero */
+.hero{padding:70px 0 60px; text-align:center}
+.pill{
+  display:inline-block; padding:5px 14px; border:1px solid var(--line); border-radius:999px;
+  font-size:.8rem; color:var(--muted); background:rgba(255,255,255,.03); margin-bottom:26px;
+}
+.pill b{color:var(--green)}
+h1{
+  font-size:clamp(2.4rem,7vw,4.6rem); line-height:1.05; letter-spacing:-.04em; margin:0 0 22px; font-weight:800;
+}
+.grad{
+  background:linear-gradient(100deg,var(--orange),var(--violet) 55%,var(--cyan));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  background-size:200% auto; animation:shine 8s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.hero p.lead{max-width:640px; margin:0 auto 34px; font-size:1.15rem; color:var(--muted)}
+.btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+.btn{
+  padding:12px 24px; border-radius:10px; font-weight:600; font-size:.95rem; border:1px solid var(--line);
+  color:var(--text); background:var(--card); transition:.2s;
+}
+.btn:hover{transform:translateY(-2px); text-decoration:none; border-color:var(--muted)}
+.btn.primary{background:linear-gradient(100deg,var(--orange),#ff8a3d); color:#111; border:0}
+.btn.primary:hover{box-shadow:0 8px 30px rgba(255,102,0,.35)}
+
+section{padding:56px 0}
+h2{font-size:1.9rem; letter-spacing:-.03em; margin:0 0 8px}
+.sub{color:var(--muted); margin:0 0 34px}
+
+/* project card */
+.project{
+  background:linear-gradient(180deg,var(--card),var(--bg2)); border:1px solid var(--line);
+  border-radius:20px; padding:34px; position:relative; overflow:hidden;
+}
+.project::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--orange),var(--violet),var(--cyan));
+}
+.tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.tag{font-size:.74rem; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+.tag.o{color:var(--orange); border-color:rgba(255,102,0,.4)}
+.tag.v{color:var(--violet); border-color:rgba(139,92,246,.4)}
+.tag.c{color:var(--cyan); border-color:rgba(34,211,238,.4)}
+.project h3{font-size:1.7rem; margin:0 0 10px; letter-spacing:-.02em}
+.project p{color:var(--muted); margin:0 0 18px}
+.project p b{color:var(--text)}
+
+/* ports */
+.ports{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:26px 0}
+.port{background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.port .n{font-size:1.4rem; font-weight:700}
+.port .p{font-size:.82rem; color:var(--muted)}
+
+/* flow diagram */
+.flow{display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; margin:26px 0}
+.step{
+  flex:1 1 150px; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:14px;
+  font-size:.85rem; color:var(--muted);
+}
+.step b{display:block; color:var(--text); font-size:.92rem; margin-bottom:4px}
+.step .k{font-size:.7rem; color:var(--orange); letter-spacing:.08em; text-transform:uppercase}
+.arrow{align-self:center; color:var(--muted)}
+@media(max-width:700px){.arrow{display:none}}
+
+/* terminal */
+.term{background:#07080d; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:22px}
+.term .bar{display:flex; gap:6px; padding:10px 14px; border-bottom:1px solid var(--line)}
+.term .bar i{width:10px; height:10px; border-radius:50%; background:#2b3045}
+.term pre{margin:0; padding:16px; font-size:.82rem; overflow-x:auto; color:#c7cde0}
+.ok{color:var(--green)} .bad{color:var(--red)} .dim{color:#6b7391}
+
+.meta{display:flex; gap:18px; flex-wrap:wrap; margin-top:24px}
+
+/* coming soon */
+.soon{
+  border:1px dashed var(--line); border-radius:20px; padding:30px; text-align:center; color:var(--muted); margin-top:22px;
+}
+.soon b{color:var(--text)}
+
+/* about / disclaimer */
+.about{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+.box{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px}
+.box h3{margin:0 0 10px; font-size:1.1rem}
+.box p{margin:0; color:var(--muted); font-size:.95rem}
+.box.warn{border-color:rgba(255,102,0,.4); background:linear-gradient(180deg,rgba(255,102,0,.08),var(--card))}
+
+footer{border-top:1px solid var(--line); padding:34px 0 46px; color:var(--muted); font-size:.85rem; text-align:center}
+footer p{margin:6px 0}
+
+.reveal{opacity:0; transform:translateY(18px); transition:.7s ease}
+.reveal.in{opacity:1; transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+</style>
 </head>
 <body>
-<div class="container">
-    <h1>RabbitMQ ai.. coming Soon!</h1>
-    <p>We're working hard to bring you something amazing. Stay tuned!</p>
-    <p>Project page: <a href="https://github.com/Gsantomaggio/rabbitmq.ai" target="_blank" rel="noopener noreferrer" aria-label="Open rabbitmq.ai project on GitHub">rabbitmq.ai on GitHub</a></p>
-    <div class="progress-bar">
-        <div class="progress"></div>
-    </div>
-    <div class="gear gear-1">⚙️</div>
-    <div class="gear gear-2">⚙️</div>
+<div class="bg"><div class="grid"></div></div>
+
+<div class="banner" role="note">
+  <strong>Unofficial site.</strong> rabbitmq.ai is <strong>not</strong> affiliated with rabbitmq.com and is <strong>not</strong> run by the RabbitMQ team.
 </div>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#">rabbitmq<span>.ai</span></a>
+    <div class="links">
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/Gsantomaggio" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="pill"><b>●</b> Independent &amp; open source</div>
+    <h1>RabbitMQ <span class="grad">meets AI</span></h1>
+    <p class="lead">A community collection of experiments and tools that bring artificial intelligence to the world of RabbitMQ messaging.</p>
+    <div class="btns">
+      <a class="btn primary" href="#projects">Explore projects</a>
+      <a class="btn" href="https://github.com/Gsantomaggio/rabbitmq.ai" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+    </div>
+  </header>
+
+  <section id="projects">
+    <h2 class="reveal">Projects</h2>
+    <p class="sub reveal">Hand-built, open-source, and always experimental.</p>
+
+    <article class="project reveal">
+      <div class="tags">
+        <span class="tag o">Security</span>
+        <span class="tag v">eBPF / XDP</span>
+        <span class="tag c">AI protocol detection</span>
+        <span class="tag">Rust</span>
+      </div>
+      <h3>ebpf_sentinel</h3>
+      <p>
+        An <b>eBPF program</b> that watches new TCP connections in the kernel and uses <b>Jev</b>, a model from
+        <a href="https://docs.typesafe.ai" target="_blank" rel="noopener noreferrer">TypeSafe</a>, to identify which protocol a client really speaks.
+        The goal: <b>spot malicious or unexpected connections</b> to the AMQP, MQTT and Stream ports of a RabbitMQ broker.
+      </p>
+
+      <div class="ports">
+        <div class="port"><div class="n mono">5672</div><div class="p">AMQP 0-9-1 / 1.0</div></div>
+        <div class="port"><div class="n mono">1883</div><div class="p">MQTT</div></div>
+        <div class="port"><div class="n mono">5552</div><div class="p">RabbitMQ Stream</div></div>
+      </div>
+
+      <div class="flow">
+        <div class="step"><span class="k">Kernel</span><b>XDP hook</b>Filters packets by destination port</div>
+        <div class="arrow">→</div>
+        <div class="step"><span class="k">Kernel</span><b>First bytes</b>Captures the first 20 payload bytes of each connection</div>
+        <div class="arrow">→</div>
+        <div class="step"><span class="k">User space</span><b>Jev model</b>Asks which protocol those bytes look like</div>
+        <div class="arrow">→</div>
+        <div class="step"><span class="k">Verdict</span><b>Match or mismatch</b>Does the protocol fit the port?</div>
+      </div>
+
+      <div class="term" aria-label="Example output">
+        <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="dim"># illustrative output</span>
+10.0.0.12:51344 → :5672  detected=<span class="ok">AMQP 0-9-1</span>  <span class="ok">MATCH</span>
+10.0.0.31:40122 → :1883  detected=<span class="ok">MQTT</span>        <span class="ok">MATCH</span>
+203.0.113.7:6021 → :5672 detected=<span class="bad">HTTP</span>        <span class="bad">MISMATCH</span></pre>
+      </div>
+
+      <p style="margin-top:18px;font-size:.9rem">
+        Observe-only: it never drops or modifies traffic. Requires Linux kernel 5.18+.
+      </p>
+
+      <div class="meta">
+        <a class="btn primary" href="https://github.com/Gsantomaggio/ebpf_sentinel" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+      </div>
+    </article>
+
+    <div class="soon reveal">
+      <b>More coming.</b> New RabbitMQ × AI projects will be added here as they are built.
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 class="reveal">About this site</h2>
+    <p class="sub reveal">Who is behind it, and who is not.</p>
+    <div class="about">
+      <div class="box warn reveal">
+        <h3>⚠️ Not the RabbitMQ team</h3>
+        <p>
+          This website is <b>not linked to rabbitmq.com</b> and is <b>not handled by the RabbitMQ team</b>.
+          Projects listed here are personal and community work, with no official support or endorsement.
+          For official resources, visit <a href="https://www.rabbitmq.com" target="_blank" rel="noopener noreferrer">rabbitmq.com</a>.
+        </p>
+      </div>
+      <div class="box reveal">
+        <h3>👤 Maintained by</h3>
+        <p>
+          <b>Gabriele Santomaggio</b>
+          (<a href="https://github.com/Gsantomaggio" target="_blank" rel="noopener noreferrer">@Gsantomaggio</a> on GitHub).
+          Ideas, issues and pull requests are welcome in each project's repository.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>© <span id="y">2026</span> Gabriele Santomaggio · <a href="https://github.com/Gsantomaggio/rabbitmq.ai" target="_blank" rel="noopener noreferrer">Source of this site</a></p>
+    <p>RabbitMQ is a trademark of Broadcom Inc. and/or its subsidiaries. This site is independent and unaffiliated.</p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
 </body>
 </html>

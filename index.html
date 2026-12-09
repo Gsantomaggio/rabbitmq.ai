@@ -191,6 +191,31 @@ footer p{margin:6px 0}
     <h2 class="reveal">Projects</h2>
     <p class="sub reveal">Hand-built, open-source, and always experimental.</p>
 
+    <article class="project reveal" style="margin-bottom:28px">
+      <div class="tags">
+        <span class="tag o">MCP server</span>
+        <span class="tag v">AI Expert</span>
+        <span class="tag c">Docs-grounded answers</span>
+        <span class="tag">Python</span>
+      </div>
+      <h3>rabbitmq-mcp</h3>
+      <p>
+        A standard <b>MCP (Model Context Protocol) server</b> that lets an AI agent inspect and, optionally, operate a RabbitMQ cluster.
+        It is <b>read-only by default</b>: publishing, writes and destructive operations stay off until you enable them in the config.
+      </p>
+      <p>
+        It also ships an optional <b>AI Expert</b> extension, indexed on the <b>official RabbitMQ documentation</b>.
+        Ask anything about RabbitMQ and your agent answers <b>based on the official docs</b>, with source URLs for every passage.
+        The Expert is retrieval-only: the server returns the relevant passages and your agent writes the answer.
+      </p>
+      <p>
+        Supported client protocols: <b>AMQP 0-9-1</b>, <b>AMQP 1.0</b> and <b>RabbitMQ Stream</b>.
+      </p>
+      <div class="meta">
+        <a class="btn primary" href="https://github.com/Gsantomaggio/rabbitmq-mcp" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+      </div>
+    </article>
+
     <article class="project reveal">
       <div class="tags">
         <span class="tag o">Security</span>
